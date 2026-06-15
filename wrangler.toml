@@ -1,7 +1,13 @@
 name = "iroh-relay"
 main = "src/cloudflare.ts"
 compatibility_date = "2025-03-10"
-workers_dev = true
+workers_dev = false
+
+# Serve the relay on a custom domain. Clients connect to
+# https://zuko.thibmeu.com/relay. Requires the thibmeu.com zone in the account.
+[[routes]]
+pattern = "zuko.thibmeu.com"
+custom_domain = true
 
 # Number of Durable Object shards connections are spread across.
 # Any two endpoints can still reach each other via the directory + cross-shard
