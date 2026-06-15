@@ -13,8 +13,8 @@
  *   server -> ServerConfirmsAuth | ServerDeniesAuth -> client
  */
 
+import { decode, encode, length as varintLen } from "quicvarint";
 import { ENDPOINT_ID_LENGTH, FrameType } from "./framing.js";
-import { decodeVarint, encodeVarint, varintLen } from "./varint.js";
 
 const CHALLENGE_LENGTH = 16;
 const SIGNATURE_LENGTH = 64;
@@ -59,7 +59,7 @@ function decodeLeb128(
 function tagged(tag: number, payload?: Uint8Array): Uint8Array {
 	const tagLen = varintLen(tag);
 	const buf = new Uint8Array(tagLen + (payload?.length ?? 0));
-	buf.set(encodeVarint(tag), 0);
+	buf.set(encode(tag), 0);
 	if (payload) buf.set(payload, tagLen);
 	return buf;
 }
@@ -112,7 +112,7 @@ export function encodeClientAuth(
 
 /** Decodes a `ClientAuth` frame, validating its tag and field lengths. */
 export function decodeClientAuth(bytes: Uint8Array): ClientAuth {
-	const { value: tag, length: tagLen } = decodeVarint(bytes);
+	const { value: tag, usize: tagLen } = decode(bytes);
 	if (tag !== FrameType.ClientAuth) {
 		throw new HandshakeError(`expected ClientAuth frame, got tag ${tag}`);
 	}

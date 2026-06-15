@@ -10,7 +10,7 @@
  * `iroh-relay/src/protos/common.rs`.
  */
 
-import { decodeVarint, encodeVarint, varintLen } from "./varint.js";
+import { decode, encode, length as varintLen } from "quicvarint";
 
 /** Frame type tags shared by the handshake and send/recv protocols. */
 export const FrameType = {
@@ -124,7 +124,7 @@ function frame(
 } {
 	const tagLen = varintLen(tag);
 	const buf = new Uint8Array(tagLen + payloadLen);
-	buf.set(encodeVarint(tag), 0);
+	buf.set(encode(tag), 0);
 	return { buf, offset: tagLen };
 }
 
@@ -173,7 +173,7 @@ export function encodeClientToRelay(msg: ClientToRelayMsg): Uint8Array {
 }
 
 export function decodeClientToRelay(bytes: Uint8Array): ClientToRelayMsg {
-	const { value: tag, length } = decodeVarint(bytes);
+	const { value: tag, usize: length } = decode(bytes);
 	const content = bytes.subarray(length);
 	assertPacketSize(content.length);
 	switch (tag) {
@@ -249,7 +249,7 @@ export function encodeRelayToClient(msg: RelayToClientMsg): Uint8Array {
 }
 
 export function decodeRelayToClient(bytes: Uint8Array): RelayToClientMsg {
-	const { value: tag, length } = decodeVarint(bytes);
+	const { value: tag, usize: length } = decode(bytes);
 	const content = bytes.subarray(length);
 	assertPacketSize(content.length);
 	switch (tag) {

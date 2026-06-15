@@ -17,7 +17,8 @@
 	},
 	"dependencies": {
 		"@noble/hashes": "^2.0.1",
-		"hono": "^4.12.25"
+		"hono": "^4.12.25",
+		"quicvarint": "^0.1.7"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.0",
