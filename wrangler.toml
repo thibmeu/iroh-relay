@@ -1,0 +1,25 @@
+name = "iroh-relay"
+main = "src/cloudflare.ts"
+compatibility_date = "2025-03-10"
+workers_dev = true
+
+# Number of Durable Object shards connections are spread across.
+# Any two endpoints can still reach each other via the directory + cross-shard
+# forwarding, regardless of which shard they land on.
+[vars]
+SHARD_COUNT = "16"
+
+[[durable_objects.bindings]]
+name = "RELAY_SHARD"
+class_name = "RelayShard"
+
+[[durable_objects.bindings]]
+name = "RELAY_DIRECTORY"
+class_name = "RelayDirectory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayShard", "RelayDirectory"]
+
+[observability]
+enabled = true

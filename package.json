@@ -1,0 +1,29 @@
+{
+	"name": "iroh-relay",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=26"
+	},
+	"scripts": {
+		"dev": "wrangler dev",
+		"deploy": "wrangler deploy",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check src test",
+		"format": "biome format --write src test"
+	},
+	"dependencies": {
+		"@noble/hashes": "^2.0.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.5.0",
+		"@cloudflare/workers-types": "^4.20260613.1",
+		"@types/node": "^25.9.3",
+		"typescript": "^6.0.3",
+		"vitest": "^4.1.8",
+		"wrangler": "^4.100.0"
+	}
+}
