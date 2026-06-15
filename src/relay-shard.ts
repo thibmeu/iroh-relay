@@ -15,9 +15,9 @@ import {
 	verifyChallengeSignature,
 } from "./protocol/crypto.js";
 import {
-	type Datagrams,
 	decodeClientToRelay,
 	encodeRelayToClient,
+	forwardDatagramFrame,
 	Status,
 } from "./protocol/framing.js";
 import {
@@ -165,7 +165,7 @@ export class RelayShard extends DurableObject<Env> {
 			case "pong":
 				return;
 			case "datagrams":
-				void this.deliver(src, srcHex, msg.dstEndpointId, msg.datagrams);
+				void this.deliver(src, srcHex, msg.dstEndpointId, bytes);
 				return;
 		}
 	}
@@ -174,14 +174,11 @@ export class RelayShard extends DurableObject<Env> {
 		src: Uint8Array,
 		srcHex: string,
 		dst: Uint8Array,
-		datagrams: Datagrams,
+		frameBytes: Uint8Array,
 	): Promise<void> {
+		// Read the destination id before forwarding rewrites it in place.
 		const dstHex = bytesToHex(dst);
-		const frame = encodeRelayToClient({
-			type: "datagrams",
-			remoteEndpointId: src,
-			datagrams,
-		});
+		const frame = forwardDatagramFrame(frameBytes, src);
 
 		const local = this.registry.get(dstHex);
 		if (local) {

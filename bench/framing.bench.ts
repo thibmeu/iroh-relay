@@ -23,6 +23,8 @@ import {
 	ENDPOINT_ID_LENGTH,
 	encodeClientToRelay,
 	encodeRelayToClient,
+	FrameType,
+	forwardDatagramFrame,
 	MAX_PACKET_SIZE,
 } from "../src/protocol/framing.js";
 
@@ -70,6 +72,15 @@ for (const [label, size] of SIZES) {
 					datagrams: msg.datagrams,
 				});
 			}
+		});
+
+		// The relay's actual forward path: rewrite the received frame in place.
+		// Its own buffer (not clientFrame) since forwardDatagramFrame mutates it;
+		// the tag reset stands in for receiving a fresh client frame each time.
+		const forwardBuf = clientFrame.slice();
+		bench("forward (in place)", () => {
+			forwardBuf[0] = FrameType.ClientToRelayDatagram;
+			forwardDatagramFrame(forwardBuf, PUBKEY);
 		});
 	});
 }

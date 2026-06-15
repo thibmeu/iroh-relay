@@ -7,6 +7,7 @@ import {
 	decodeRelayToClient,
 	encodeClientToRelay,
 	encodeRelayToClient,
+	forwardDatagramFrame,
 	type RelayToClientMsg,
 } from "../src/protocol/framing.js";
 import {
@@ -95,6 +96,27 @@ describe("framing roundtrip properties", () => {
 				const auth = decodeClientAuth(encodeClientAuth(publicKey, signature));
 				expect(auth.publicKey).toEqual(publicKey);
 				expect(auth.signature).toEqual(signature);
+			}),
+		);
+	});
+
+	// The in-place forward must produce exactly the bytes the reference
+	// decode-then-re-encode path would (oracle property).
+	it("forwardDatagramFrame equals decode + re-encode", () => {
+		fc.assert(
+			fc.property(endpointId, endpointId, datagrams, (dst, src, dg) => {
+				const clientFrame = encodeClientToRelay({
+					type: "datagrams",
+					dstEndpointId: dst,
+					datagrams: dg,
+				});
+				const forwarded = forwardDatagramFrame(clientFrame, src);
+				const expected = encodeRelayToClient({
+					type: "datagrams",
+					remoteEndpointId: src,
+					datagrams: dg,
+				});
+				expect(forwarded).toEqual(expected);
 			}),
 		);
 	});

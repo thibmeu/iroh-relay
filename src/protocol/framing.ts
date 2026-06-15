@@ -172,6 +172,48 @@ export function encodeClientToRelay(msg: ClientToRelayMsg): Uint8Array {
 	}
 }
 
+/**
+ * Turns a received `ClientToRelayDatagram` frame into the `RelayToClientDatagram`
+ * frame to forward to the destination.
+ *
+ * The two frames have an identical layout, so the common case only needs to flip
+ * the frame type and overwrite the destination id with the sender's id. That is
+ * done in place, reusing `frame`'s buffer and leaving the (potentially large)
+ * payload untouched. Anything other than a canonical single-byte datagram tag
+ * falls back to a normal decode and re-encode.
+ *
+ * `srcEndpointId` is the 32-byte id of the sender. Returns the frame to send,
+ * which may be `frame` itself (mutated).
+ */
+export function forwardDatagramFrame(
+	frame: Uint8Array,
+	srcEndpointId: Uint8Array,
+): Uint8Array {
+	const tag = frame[0];
+	if (
+		(tag === FrameType.ClientToRelayDatagram ||
+			tag === FrameType.ClientToRelayDatagramBatch) &&
+		frame.length >= 1 + ENDPOINT_ID_LENGTH
+	) {
+		// Tags 4/5 (client->relay) map to 6/7 (relay->client); the id field, ECN,
+		// segment size and payload all keep their positions.
+		frame[0] = tag + 2;
+		frame.set(srcEndpointId, 1);
+		return frame;
+	}
+
+	// Non-canonical tag encoding, or too short: decode and re-encode.
+	const msg = decodeClientToRelay(frame);
+	if (msg.type !== "datagrams") {
+		throw new FrameError("not a datagram frame");
+	}
+	return encodeRelayToClient({
+		type: "datagrams",
+		remoteEndpointId: srcEndpointId,
+		datagrams: msg.datagrams,
+	});
+}
+
 export function decodeClientToRelay(bytes: Uint8Array): ClientToRelayMsg {
 	const { value: tag, usize: length } = decode(bytes);
 	const content = bytes.subarray(length);
