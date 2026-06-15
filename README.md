@@ -68,4 +68,4 @@ The wire format is documented inline in `src/protocol/`.
 
 ## License
 
-MIT OR Apache-2.0
+MIT
