@@ -11,9 +11,10 @@
 		"deploy": "wrangler deploy",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"bench": "vitest bench --run --config vitest.bench.config.ts",
 		"typecheck": "tsc --noEmit",
-		"lint": "biome check src test",
-		"format": "biome format --write src test"
+		"lint": "biome check src test bench",
+		"format": "biome format --write src test bench"
 	},
 	"dependencies": {
 		"@noble/hashes": "^2.0.1",
