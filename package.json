@@ -16,10 +16,12 @@
 		"format": "biome format --write src test"
 	},
 	"dependencies": {
-		"@noble/hashes": "^2.0.1"
+		"@noble/hashes": "^2.0.1",
+		"hono": "^4.12.25"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.0",
+		"@cloudflare/vitest-pool-workers": "^0.16.15",
 		"@cloudflare/workers-types": "^4.20260613.1",
 		"@types/node": "^25.9.3",
 		"typescript": "^6.0.3",

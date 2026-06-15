@@ -84,11 +84,30 @@ export function encodeServerDeniesAuth(reason: string): Uint8Array {
 	return tagged(FrameType.ServerDeniesAuth, payload);
 }
 
-// --- Client -> server frame (decode) --------------------------------------
+// --- Client -> server frame --------------------------------------------------
 
 export interface ClientAuth {
 	publicKey: Uint8Array;
 	signature: Uint8Array;
+}
+
+/**
+ * Encodes a `ClientAuth` frame: the client's public key followed by its
+ * signature (serde_bytes, so LEB128 length-prefixed) over the challenge key.
+ * Used by relay clients; the relay itself only decodes these.
+ */
+export function encodeClientAuth(
+	publicKey: Uint8Array,
+	signature: Uint8Array,
+): Uint8Array {
+	const len = encodeLeb128(signature.length);
+	const payload = new Uint8Array(
+		publicKey.length + len.length + signature.length,
+	);
+	payload.set(publicKey, 0);
+	payload.set(len, publicKey.length);
+	payload.set(signature, publicKey.length + len.length);
+	return tagged(FrameType.ClientAuth, payload);
 }
 
 /** Decodes a `ClientAuth` frame, validating its tag and field lengths. */
