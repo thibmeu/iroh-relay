@@ -1,5 +1,5 @@
 /**
- * iroh-relay — Cloudflare Workers entry point.
+ * iroh-relay: Cloudflare Workers entry point.
  *
  * Serves the `/ping` latency probe and routes `/relay` WebSocket upgrades into
  * a `RelayShard` Durable Object, spreading connections across shards. The shard

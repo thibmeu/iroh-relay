@@ -18,7 +18,7 @@ export class RelayDirectory extends DurableObject {
 
 	/**
 	 * Removes the mapping for `endpointHex`, but only if it still points at
-	 * `shardName` — a reconnect on another shard must not be clobbered by the old
+	 * `shardName`. A reconnect on another shard must not be clobbered by the old
 	 * shard's late cleanup.
 	 */
 	async unregister(endpointHex: string, shardName: string): Promise<void> {

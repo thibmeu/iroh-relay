@@ -2,8 +2,8 @@
  * The relay handshake wire format (postcard-encoded frames).
  *
  * Each frame is a QUIC-varint frame-type tag followed by a postcard payload.
- * Note postcard uses its own LEB128 varints for lengths — distinct from the
- * QUIC varint used for the tag. See `iroh-relay/src/protos/handshake.rs`.
+ * Note that postcard uses its own LEB128 varints for lengths, which differ from
+ * the QUIC varint used for the tag. See `iroh-relay/src/protos/handshake.rs`.
  *
  * We implement only the challenge path (the key-material 0-RTT path needs TLS
  * keying-material export, unavailable on Workers):

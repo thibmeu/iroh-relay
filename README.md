@@ -6,20 +6,20 @@ relay protocol for [Cloudflare Workers](https://workers.cloudflare.com/).
 The relay is a packet forwarder (a descendant of Tailscale's DERP). Iroh
 endpoints that can't establish a direct QUIC path fall back to relaying their
 encrypted UDP datagrams to each other through a shared relay, addressed by their
-public key (`EndpointId`). The relay never decrypts payloads — it only routes
+public key (`EndpointId`). The relay never decrypts payloads; it only routes
 opaque datagrams between two connected, authenticated clients.
 
 This implementation targets **relay protocol v2** and authenticates clients via
 the challenge handshake (verifying each client owns the secret key for its
-endpoint id), then authorizes all of them — i.e. an open relay.
+endpoint id), then lets all of them through. It's an open relay.
 
 ## Architecture
 
 Connection state is held in Durable Objects:
 
-- **`RelayShard`** — accepts WebSockets, runs the handshake, and holds the live
+- **`RelayShard`**: accepts WebSockets, runs the handshake, and holds the live
   `endpointId → connection` map for the clients on that shard.
-- **`RelayDirectory`** — a single, strongly-consistent coordinator mapping
+- **`RelayDirectory`**: a single, strongly consistent coordinator mapping
   `endpointId → shard`, so a datagram for a peer on another shard can be
   forwarded to the right place.
 
@@ -58,7 +58,7 @@ iroh-doctor --config iroh.config.toml connect <node-id> \
 ```
 
 Two iroh endpoints will establish a QUIC connection and run a throughput test
-bootstrapped through the relay (`Accepted connection from …` / `Test finished`).
+bootstrapped through the relay (`Accepted connection from ...` / `Test finished`).
 
 ## Protocol
 

@@ -42,8 +42,8 @@ export class ShardRegistry<Conn> {
 	 * Removes `conn` as the connection for `id`, but only if it is still the
 	 * active one (a connection displaced by a newer duplicate is a no-op here).
 	 *
-	 * Returns the recipients that should be told `id` is gone — i.e. everyone
-	 * `id` had sent datagrams to.
+	 * Returns the recipients that should be told `id` is gone: everyone `id` had
+	 * sent datagrams to.
 	 */
 	unregister(id: string, conn: Conn): Recipient[] {
 		if (this.conns.get(id) !== conn) return [];

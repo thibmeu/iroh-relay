@@ -3,8 +3,8 @@
  *
  * An `EndpointId` is an ed25519 public key. To prove ownership of it, a client
  * signs a key derived from the server's random challenge (BLAKE3 `derive_key`,
- * not the raw challenge — the domain separation stops a malicious relay from
- * coercing a signature over attacker-chosen bytes). See
+ * not the raw challenge). The domain separation stops a malicious relay from
+ * coercing a signature over attacker-chosen bytes. See
  * `iroh-relay/src/protos/handshake.rs`.
  */
 
@@ -31,7 +31,7 @@ export function randomChallenge(): Uint8Array {
  * `challenge` was made by the secret key for ed25519 public key `publicKey`.
  *
  * Returns `false` (rather than throwing) for any failure, including a malformed
- * public key — all of which are a legitimate "authentication failed".
+ * public key. Those all count as a legitimate "authentication failed".
  */
 export async function verifyChallengeSignature(
 	publicKey: Uint8Array,
