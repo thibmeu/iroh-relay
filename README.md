@@ -36,6 +36,30 @@ npm run typecheck
 npm run dev        # wrangler dev
 ```
 
+### Verifying against the real iroh client
+
+The test suite includes byte-exact wire-format vectors generated from the Rust
+reference and an in-runtime integration test that relays a datagram between two
+clients. To additionally check interop against the real iroh stack, use
+[`iroh-doctor`](https://github.com/n0-computer/iroh-doctor) against a local
+`wrangler dev`:
+
+```sh
+npm run dev           # serves the relay on http://127.0.0.1:8787
+
+# Point iroh-doctor at the local relay (iroh.config.toml):
+#   [[relay_nodes]]
+#   url = "http://127.0.0.1:8787"
+
+iroh-doctor --config iroh.config.toml accept --disable-address-lookup --iterations 1
+# then, with the printed node id:
+iroh-doctor --config iroh.config.toml connect <node-id> \
+    --relay-url http://127.0.0.1:8787 --disable-address-lookup
+```
+
+Two iroh endpoints will establish a QUIC connection and run a throughput test
+bootstrapped through the relay (`Accepted connection from …` / `Test finished`).
+
 ## Protocol
 
 See the reference Rust implementation in
