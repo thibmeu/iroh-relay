@@ -9,6 +9,7 @@
  */
 
 import { DurableObject } from "cloudflare:workers";
+import { admit, bearerToken } from "./auth.js";
 import { bytesToHex } from "./hex.js";
 import {
 	randomChallenge,
@@ -39,6 +40,8 @@ interface ConnState {
 	/** The authenticated endpoint id (and its hex), set once authenticated. */
 	endpointId?: Uint8Array;
 	endpointHex?: string;
+	/** Bearer token from the upgrade request, checked at authentication. */
+	authToken?: string | undefined;
 }
 
 export class RelayShard extends DurableObject<Env> {
@@ -63,7 +66,7 @@ export class RelayShard extends DurableObject<Env> {
 
 		const { 0: client, 1: server } = new WebSocketPair();
 		server.accept();
-		this.onAccept(server);
+		this.onAccept(server, bearerToken(request));
 		return new Response(null, {
 			status: 101,
 			webSocket: client,
@@ -71,9 +74,9 @@ export class RelayShard extends DurableObject<Env> {
 		});
 	}
 
-	private onAccept(ws: WebSocket): void {
+	private onAccept(ws: WebSocket, authToken?: string): void {
 		const challenge = randomChallenge();
-		this.states.set(ws, { challenge });
+		this.states.set(ws, { challenge, authToken });
 		ws.addEventListener("message", (e) => {
 			void this.onMessage(ws, e.data);
 		});
@@ -130,6 +133,12 @@ export class RelayShard extends DurableObject<Env> {
 
 		const endpointId = auth.publicKey;
 		const endpointHex = bytesToHex(endpointId);
+		if (!admit(this.env, endpointHex, state.authToken)) {
+			ws.send(encodeServerDeniesAuth("not authorized"));
+			ws.close(1008, "authentication failed");
+			return;
+		}
+
 		const displaced = this.registry.register(endpointHex, ws);
 		if (displaced && displaced !== ws) {
 			this.trySend(

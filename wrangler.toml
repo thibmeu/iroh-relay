@@ -15,6 +15,12 @@ custom_domain = true
 [vars]
 SHARD_COUNT = "16"
 
+# Access control. With both empty the relay is open; otherwise a client gets in
+# by matching either gate. RELAY_ALLOWLIST is comma-separated endpoint ids (hex).
+# RELAY_AUTH_TOKENS is comma-separated bearer tokens; it's a secret, so set it
+# with `wrangler secret put RELAY_AUTH_TOKENS` instead of listing it here.
+# RELAY_ALLOWLIST = "<hex-endpoint-id>,<hex-endpoint-id>"
+
 [[durable_objects.bindings]]
 name = "RELAY_SHARD"
 class_name = "RelayShard"

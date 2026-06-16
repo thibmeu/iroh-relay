@@ -11,7 +11,25 @@ opaque datagrams between two connected, authenticated clients.
 
 This implementation targets **relay protocol v2** and authenticates clients via
 the challenge handshake (verifying each client owns the secret key for its
-endpoint id), then lets all of them through. It's an open relay.
+endpoint id), then lets all of them through. By default it's an open relay.
+
+## Access control
+
+Two optional env vars gate access; with both empty the relay stays open. A
+client gets in by matching either one:
+
+- `RELAY_ALLOWLIST`: comma-separated endpoint ids (hex), matched against the
+  endpoint id the handshake proves. This is the hex form `iroh-doctor` prints as
+  the node id.
+- `RELAY_AUTH_TOKENS`: comma-separated bearer tokens, read from the
+  `Authorization: Bearer <token>` header on the `/relay` upgrade or a `?token=`
+  query param. It's a secret, so set it with `wrangler secret put RELAY_AUTH_TOKENS`.
+
+> [!WARNING]
+> With neither set, this is an open relay: it forwards traffic for any endpoint
+> that completes the handshake. It does no rate limiting and makes no uptime or
+> performance guarantees, so a public deployment should set an allowlist or
+> tokens and sit behind a rate limiter.
 
 ## Architecture
 
