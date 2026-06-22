@@ -23,9 +23,9 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.0",
-		"@cloudflare/vitest-pool-workers": "^0.16.15",
+		"@cloudflare/vitest-pool-workers": "^0.16.18",
 		"@cloudflare/workers-types": "^4.20260613.1",
-		"@types/node": "^25.9.3",
+		"@types/node": "^26.0.0",
 		"fast-check": "^4.8.0",
 		"typescript": "^6.0.3",
 		"vitest": "^4.1.8",
