@@ -18,7 +18,7 @@
 	},
 	"dependencies": {
 		"@noble/hashes": "^2.0.1",
-		"hono": "^4.12.25",
+		"hono": "^4.12.26",
 		"quicvarint": "^0.1.7"
 	},
 	"devDependencies": {
