@@ -17,8 +17,8 @@
 		"format": "biome format --write src test bench"
 	},
 	"dependencies": {
-		"@noble/hashes": "^2.0.1",
-		"hono": "^4.12.25",
+		"@noble/hashes": "^2.3.0",
+		"hono": "^4.13.1",
 		"quicvarint": "^0.1.7"
 	},
 	"devDependencies": {
