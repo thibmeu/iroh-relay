@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # @cloudflare/vitest-pool-workers peers on vitest ^4; drop once it supports 5.
+      - dependency-name: vitest
+        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         dependency-type: development
