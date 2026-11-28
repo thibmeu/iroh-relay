@@ -23,7 +23,7 @@ app.get("/ping", () => {
 });
 
 // The relay endpoint: upgrade to a WebSocket handled by a shard DO.
-app.get("/relay", (c) => {
+app.get("/relay", async (c) => {
 	const req = c.req.raw;
 	if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") {
 		return c.text("expected websocket upgrade", 426);
